@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+contract NomisAirdrop {
+    IERC20 public token;
+    address public owner;
+    uint256 public constant REWARD = 1000 ether;
+
+    constructor(address _token) {
+        token = IERC20(_token);
+        owner = msg.sender;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner);
+        _;
+    }
+
+    function airdrop(address[] calldata users, uint256[] calldata nomisScores) external onlyOwner {
+        require(users.length == nomisScores.length, "Length mismatch");
+
+        for (uint256 i = 0; i < users.length; i++) {
+            if (nomisScores[i] >= 50) {
+                token.transfer(users[i], REWARD);
+            }
+        }
+    }
+}
